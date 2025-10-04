@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Responsive Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Custom styles for the calculator button grid layout */
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #1f2937; /* Dark slate background */
+      }
+      .calculator-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #display {
+        font-size: 2.5rem; /* Large text for readability */
+        min-height: 80px;
+        overflow-x: auto;
+        white-space: nowrap;
+        /* Scrollbar hidden for aesthetics */
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+      #display::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Opera */
+      }
+      .calculator-button {
+        transition: background-color 0.1s;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen p-4">
+    <!-- Calculator Container -->
+    <div
+      id="calculator"
+      class="w-full max-w-xs bg-gray-900 shadow-2xl rounded-2xl p-4"
+    >
+      <!-- Display Area -->
+      <div class="mb-4 p-4 bg-gray-800 rounded-xl shadow-inner">
+        <!-- This shows the current calculation history -->
+        <div
+          id="history"
+          class="text-gray-400 text-sm h-5 text-right overflow-hidden whitespace-nowrap"
+        ></div>
+        <!-- This shows the current input/result -->
+        <div
+          id="display"
+          class="text-white font-bold text-right tracking-tight"
+        >
+          0
+        </div>
+      </div>
+
+      <!-- Button Grid -->
+      <div class="calculator-grid grid gap-3">
+        <!-- Row 1 (Top Operators) -->
+        <button
+          data-action="clear"
+          class="calculator-button text-gray-900 bg-gray-500 hover:bg-gray-400 p-4 rounded-xl text-xl font-semibold col-span-2 shadow-md"
+        >
+          C
+        </button>
+        <button
+          data-action="delete"
+          class="calculator-button text-gray-900 bg-gray-500 hover:bg-gray-400 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          ←
+        </button>
+        <button
+          data-operator="/"
+          class="calculator-button text-white bg-indigo-600 hover:bg-indigo-500 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          /
+        </button>
+
+        <!-- Row 2 -->
+        <button
+          data-number="7"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          7
+        </button>
+        <button
+          data-number="8"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          8
+        </button>
+        <button
+          data-number="9"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          9
+        </button>
+        <button
+          data-operator="*"
+          class="calculator-button text-white bg-indigo-600 hover:bg-indigo-500 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          ×
+        </button>
+
+        <!-- Row 3 -->
+        <button
+          data-number="4"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          4
+        </button>
+        <button
+          data-number="5"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          5
+        </button>
+        <button
+          data-number="6"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          6
+        </button>
+        <button
+          data-operator="-"
+          class="calculator-button text-white bg-indigo-600 hover:bg-indigo-500 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          −
+        </button>
+
+        <!-- Row 4 -->
+        <button
+          data-number="1"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          1
+        </button>
+        <button
+          data-number="2"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          2
+        </button>
+        <button
+          data-number="3"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          3
+        </button>
+        <button
+          data-operator="+"
+          class="calculator-button text-white bg-indigo-600 hover:bg-indigo-500 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          +
+        </button>
+
+        <!-- Row 5 (Bottom Row) -->
+        <button
+          data-number="0"
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold col-span-2 shadow-md"
+        >
+          0
+        </button>
+        <button
+          data-number="."
+          class="calculator-button text-white bg-gray-700 hover:bg-gray-600 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          .
+        </button>
+        <button
+          data-action="calculate"
+          class="calculator-button text-white bg-emerald-500 hover:bg-emerald-400 p-4 rounded-xl text-xl font-semibold shadow-md"
+        >
+          =
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const display = document.getElementById("display");
+      const historyDisplay = document.getElementById("history");
+      const calculator = document.getElementById("calculator");
+
+      let currentInput = "0";
+      let previousInput = "";
+      let operation = null;
+      let waitingForSecondOperand = false;
+
+      // Function to update the main display and history
+      function updateDisplay() {
+        display.textContent = currentInput;
+
+        // Show the ongoing calculation in history
+        if (operation && previousInput !== "") {
+          // Replace * with × for better visual appearance
+          const visualOperation = operation === "*" ? "×" : operation;
+          historyDisplay.textContent = `${previousInput} ${visualOperation}`;
+        } else {
+          historyDisplay.textContent = "";
+        }
+      }
+
+      // Function to safely evaluate the expression
+      function calculate(n1, op, n2) {
+        const num1 = parseFloat(n1);
+        const num2 = parseFloat(n2);
+
+        if (isNaN(num1) || isNaN(num2)) return NaN;
+
+        switch (op) {
+          case "+":
+            return num1 + num2;
+          case "-":
+            return num1 - num2;
+          case "*":
+            return num1 * num2;
+          case "/":
+            if (num2 === 0) {
+              return "Error: Div by 0";
+            }
+            return num1 / num2;
+          default:
+            return n2;
+        }
+      }
+
+      // Handles number button presses
+      function handleNumber(number) {
+        if (waitingForSecondOperand) {
+          // Start a new input for the second number
+          currentInput = number;
+          waitingForSecondOperand = false;
+        } else {
+          // Concatenate the number
+          if (currentInput === "0" || currentInput === "Error: Div by 0") {
+            currentInput = number;
+          } else {
+            currentInput += number;
+          }
+        }
+        updateDisplay();
+      }
+
+      // Handles decimal point button press
+      function handleDecimal() {
+        if (waitingForSecondOperand) {
+          currentInput = "0.";
+          waitingForSecondOperand = false;
+          updateDisplay();
+          return;
+        }
+        if (!currentInput.includes(".")) {
+          currentInput += ".";
+        }
+        updateDisplay();
+      }
+
+      // Handles operator button presses
+      function handleOperator(nextOperation) {
+        const inputValue = currentInput;
+
+        if (previousInput && operation && !waitingForSecondOperand) {
+          // Chain operation: Calculate result and set it as previousInput
+          const result = calculate(previousInput, operation, inputValue);
+
+          // Handle division by zero error
+          if (result === "Error: Div by 0") {
+            currentInput = result;
+            previousInput = "";
+            operation = null;
+            updateDisplay();
+            return;
+          }
+
+          // Format result to limit decimal places
+          currentInput = (Math.round(result * 10000) / 10000).toString();
+          previousInput = currentInput;
+        } else if (inputValue !== "Error: Div by 0") {
+          previousInput = inputValue;
+        } else {
+          // If previous result was an error, clear it before starting new operation
+          previousInput = "0";
+        }
+
+        waitingForSecondOperand = true;
+        operation = nextOperation;
+        updateDisplay();
+      }
+
+      // Handles the equals button
+      function handleCalculate() {
+        if (
+          previousInput === "" ||
+          operation === null ||
+          waitingForSecondOperand
+        ) {
+          return; // Nothing to calculate
+        }
+
+        const result = calculate(previousInput, operation, currentInput);
+
+        // Handle division by zero error
+        if (result === "Error: Div by 0") {
+          currentInput = result;
+        } else {
+          // Format result and set currentInput
+          currentInput = (Math.round(result * 10000) / 10000).toString();
+        }
+
+        // Clear history for a clean slate after calculation
+        previousInput = "";
+        operation = null;
+        waitingForSecondOperand = false;
+        updateDisplay();
+      }
+
+      // Handles the clear button
+      function handleClear() {
+        currentInput = "0";
+        previousInput = "";
+        operation = null;
+        waitingForSecondOperand = false;
+        updateDisplay();
+      }
+
+      // Handles the delete/backspace button
+      function handleDelete() {
+        if (currentInput === "Error: Div by 0") {
+          handleClear();
+          return;
+        }
+        if (waitingForSecondOperand) return; // Don't delete if waiting for a new number
+
+        if (currentInput.length === 1) {
+          currentInput = "0";
+        } else {
+          currentInput = currentInput.slice(0, -1);
+        }
+        updateDisplay();
+      }
+
+      // --- Event Listener Setup ---
+
+      calculator.addEventListener("click", (e) => {
+        const target = e.target;
+
+        if (target.dataset.number) {
+          handleNumber(target.dataset.number);
+        } else if (target.dataset.number === ".") {
+          handleDecimal();
+        } else if (target.dataset.operator) {
+          handleOperator(target.dataset.operator);
+        } else if (target.dataset.action === "calculate") {
+          handleCalculate();
+        } else if (target.dataset.action === "clear") {
+          handleClear();
+        } else if (target.dataset.action === "delete") {
+          handleDelete();
+        }
+      });
+
+      // Initial display update
+      updateDisplay();
+    </script>
+  </body>
+</html>
